@@ -392,14 +392,27 @@ select.form-control option { background: var(--bg-card); color: var(--text-prima
 .history-section { margin-top: 32px; }
 .history-section h2 {
   font-size: 18px; font-weight: 700; margin-bottom: 16px; color: var(--text-primary);
-  display: flex; align-items: center; gap: 8px;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
 }
+.history-header-actions { display: flex; align-items: center; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+.history-header-actions .btn { font-size: 11px; padding: 4px 10px; }
+.storage-badge {
+  font-size: 11px; color: var(--text-muted); background: var(--bg-card);
+  border: 1px solid var(--border); padding: 4px 8px; border-radius: var(--radius-sm);
+  cursor: pointer; transition: var(--transition); user-select: none;
+}
+.storage-badge:hover { border-color: rgba(var(--primary-rgb), 0.3); }
 .history-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
 .history-item {
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm);
-  overflow: hidden; cursor: pointer; transition: var(--transition);
+  overflow: hidden; cursor: pointer; transition: var(--transition); position: relative;
 }
 .history-item:hover { border-color: rgba(var(--primary-rgb), 0.3); transform: translateY(-2px); }
+.history-item .cached-badge {
+  position: absolute; top: 6px; right: 6px; background: rgba(var(--primary-rgb), 0.85);
+  color: #fff; font-size: 9px; padding: 1px 5px; border-radius: 4px; font-weight: 600;
+  pointer-events: none;
+}
 .history-item img { width: 100%; height: 120px; object-fit: cover; display: block; }
 .history-item .info { padding: 8px 10px; }
 .history-item .info h4 { font-size: 12px; font-weight: 600; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -966,6 +979,11 @@ select.form-control option { background: var(--bg-card); color: var(--text-prima
       <h2>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         生成历史
+        <div class="history-header-actions">
+          <span class="storage-badge" id="storageBadge" onclick="showStorageInfo()" title="点击查看存储详情">缓存: 计算中...</span>
+          <button class="btn btn-secondary" onclick="clearAllCache()" title="清除所有本地缓存">清除缓存</button>
+          <button class="btn btn-secondary" onclick="exportAllCached()" title="导出所有已缓存的作品">导出全部</button>
+        </div>
       </h2>
       <div class="history-grid" id="history-grid"></div>
     </div>
@@ -1096,6 +1114,266 @@ async function agnesPoll(videoId) {
   return response.json();
 }
 
+/* ========== IndexedDB Local Cache ========== */
+const AgnesDB = {
+  name: 'agnes-studio-cache',
+  version: 1,
+  db: null,
+  MAX_CACHE_MB: 500,
+
+  open() {
+    return new Promise((resolve, reject) => {
+      if (this.db) { resolve(this.db); return; }
+      try {
+        const req = indexedDB.open(this.name, this.version);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('media')) {
+            const store = db.createObjectStore('media', { keyPath: 'id' });
+            store.createIndex('timestamp', 'timestamp', { unique: false });
+            store.createIndex('type', 'type', { unique: false });
+          }
+        };
+        req.onsuccess = (e) => { this.db = e.target.result; resolve(this.db); };
+        req.onerror = (e) => { reject(e.target.error); };
+      } catch (e) {
+        reject(e);
+      }
+    });
+  },
+
+  async put(id, blob, type, meta) {
+    try {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('media', 'readwrite');
+        const store = tx.objectStore('media');
+        const record = { id, blob, type: type || 'unknown', meta: meta || '', timestamp: Date.now() };
+        const req = store.put(record);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      console.warn('IndexedDB put failed:', e);
+    }
+  },
+
+  async get(id) {
+    try {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('media', 'readonly');
+        const store = tx.objectStore('media');
+        const req = store.get(id);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return null;
+    }
+  },
+
+  async has(id) {
+    const record = await this.get(id);
+    return !!record;
+  },
+
+  async delete(id) {
+    try {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('media', 'readwrite');
+        const store = tx.objectStore('media');
+        const req = store.delete(id);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) { /* ignore */ }
+  },
+
+  async clear() {
+    try {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('media', 'readwrite');
+        const store = tx.objectStore('media');
+        const req = store.clear();
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) { /* ignore */ }
+  },
+
+  async getAllRecords() {
+    try {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('media', 'readonly');
+        const store = tx.objectStore('media');
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    } catch (e) {
+      return [];
+    }
+  },
+
+  async estimateUsage() {
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        return { used: est.usage || 0, quota: est.quota || 0 };
+      }
+    } catch (e) { /* ignore */ }
+    const records = await this.getAllRecords();
+    let bytes = 0;
+    for (const r of records) { if (r.blob) bytes += r.blob.size; }
+    return { used: bytes, quota: this.MAX_CACHE_MB * 1024 * 1024 };
+  },
+
+  async evictOldest(targetBytes) {
+    try {
+      const db = await this.open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction('media', 'readwrite');
+        const store = tx.objectStore('media');
+        const index = store.index('timestamp');
+        let freed = 0;
+        const cursor = index.openCursor();
+        cursor.onsuccess = (e) => {
+          if (freed >= targetBytes || !e.target.result) { resolve(freed); return; }
+          const record = e.target.result.value;
+          freed += record.blob ? record.blob.size : 0;
+          e.target.result.delete();
+          e.target.result.continue();
+        };
+        cursor.onerror = () => reject(cursor.error);
+      });
+    } catch (e) { return 0; }
+  },
+
+  urlToId(url) {
+    try {
+      const u = new URL(url);
+      return u.pathname + u.search;
+    } catch (e) {
+      return url.substring(0, 200);
+    }
+  }
+};
+
+/* Cache media file to IndexedDB in background */
+async function cacheMediaToIndexedDB(url, type) {
+  try {
+    if (!url || !window.indexedDB) return;
+    const id = AgnesDB.urlToId(url);
+    const exists = await AgnesDB.has(id);
+    if (exists) return;
+
+    const resp = await fetch(url, { mode: 'cors' }).catch(() => null);
+    if (!resp || !resp.ok) return;
+
+    const blob = await resp.blob();
+    const MAX_SINGLE = 50 * 1024 * 1024; // 50MB per file
+    if (blob.size > MAX_SINGLE) return;
+
+    const usage = await AgnesDB.estimateUsage();
+    if (usage.used + blob.size > AgnesDB.MAX_CACHE_MB * 1024 * 1024) {
+      await AgnesDB.evictOldest(blob.size * 1.5);
+    }
+
+    await AgnesDB.put(id, blob, type || 'unknown');
+    updateStorageBadge();
+  } catch (e) {
+    /* silent fail - caching is best-effort */
+  }
+}
+
+/* Get cached blob URL or fall back to original URL */
+async function getCachedUrl(url) {
+  if (!url || !window.indexedDB) return url;
+  try {
+    const id = AgnesDB.urlToId(url);
+    const record = await AgnesDB.get(id);
+    if (record && record.blob) {
+      return URL.createObjectURL(record.blob);
+    }
+  } catch (e) { /* ignore */ }
+  return url;
+}
+
+/* Check if URL is cached */
+async function isCached(url) {
+  if (!url || !window.indexedDB) return false;
+  return AgnesDB.has(AgnesDB.urlToId(url));
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  return (bytes / (1024 * 1024 * 1024)).toFixed(2) + ' GB';
+}
+
+async function updateStorageBadge() {
+  const badge = document.getElementById('storageBadge');
+  if (!badge) return;
+  try {
+    const usage = await AgnesDB.estimateUsage();
+    badge.textContent = '缓存: ' + formatBytes(usage.used);
+    badge.title = '已用 ' + formatBytes(usage.used) + ' / ' + formatBytes(usage.quota);
+  } catch (e) {
+    badge.textContent = '缓存: 可用';
+  }
+}
+
+function showStorageInfo() {
+  AgnesDB.estimateUsage().then(usage => {
+    AgnesDB.getAllRecords().then(records => {
+      const images = records.filter(r => r.type === 'image').length;
+      const videos = records.filter(r => r.type === 'video').length;
+      showToast('存储详情: ' + formatBytes(usage.used) + ' (' + images + ' 张图片, ' + videos + ' 个视频)', 'info');
+    });
+  }).catch(() => {
+    showToast('无法获取存储信息', 'error');
+  });
+}
+
+function clearAllCache() {
+  if (!confirm('确定要清除所有本地缓存吗？\n历史记录文字将保留，但缓存的图片和视频将被删除。')) return;
+  AgnesDB.clear().then(() => {
+    updateStorageBadge();
+    renderHistory();
+    showToast('缓存已清除', 'success');
+  }).catch(() => {
+    showToast('清除缓存失败', 'error');
+  });
+}
+
+async function exportAllCached() {
+  try {
+    const records = await AgnesDB.getAllRecords();
+    if (!records.length) { showToast('没有已缓存的作品可导出', 'info'); return; }
+    showToast('开始导出 ' + records.length + ' 个文件，请稍候...', 'info');
+    for (const record of records) {
+      const url = URL.createObjectURL(record.blob);
+      const a = document.createElement('a');
+      const ext = record.type === 'video' ? '.mp4' : '.png';
+      a.href = url;
+      a.download = 'agnes-' + record.type + '-' + record.timestamp + ext;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      await new Promise(r => setTimeout(r, 300));
+    }
+    showToast('导出完成!', 'success');
+  } catch (e) {
+    showToast('导出失败: ' + e.message, 'error');
+  }
+}
+
 /* ========== History Management ========== */
 function loadHistory() {
   try {
@@ -1120,6 +1398,8 @@ function addHistory(type, url, thumb, prompt, meta) {
   const timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0') + ':' + now.getSeconds().toString().padStart(2,'0');
   generationHistory.unshift({ type, url, thumb, prompt: prompt?.substring(0, 120), meta, time: timeStr, date: now.toISOString() });
   saveHistory();
+  /* Auto-cache media to IndexedDB in background (non-blocking) */
+  cacheMediaToIndexedDB(url, type);
 }
 
 function renderHistory() {
@@ -1128,14 +1408,53 @@ function renderHistory() {
   if (!generationHistory.length) { section.style.display = 'none'; return; }
   section.style.display = '';
   grid.innerHTML = generationHistory.slice(0, 24).map(item => `
-    <div class="history-item" onclick="window.open('${item.url}','_blank')">
-      <img src="${item.thumb || item.url}" alt="" loading="lazy" onerror="this.style.display='none'">
+    <div class="history-item" data-url="${escapeHtml(item.url)}" onclick="openHistoryItem('${escapeHtml(item.url)}', '${escapeHtml(item.type)}')">
+      <img data-src="${escapeHtml(item.thumb || item.url)}" alt="" loading="lazy" onerror="this.style.display='none'">
+      <span class="cached-badge" style="display:none">已缓存</span>
       <div class="info">
         <h4>${escapeHtml(item.prompt?.substring(0, 30) || '生成内容')}</h4>
-        <p>${item.type} · ${item.time}</p>
+        <p>${escapeHtml(item.type)} · ${item.time}</p>
       </div>
     </div>
   `).join('');
+  /* Async load cached thumbnails from IndexedDB */
+  loadCachedThumbnails();
+}
+
+/* Open history item: try cached blob first, fallback to original URL */
+async function openHistoryItem(url, type) {
+  const cachedUrl = await getCachedUrl(url);
+  if (type === 'video') {
+    window.open(cachedUrl, '_blank');
+  } else {
+    openImgModal(cachedUrl);
+  }
+}
+
+/* Load thumbnails from IndexedDB cache */
+async function loadCachedThumbnails() {
+  const items = document.querySelectorAll('.history-item[data-url]');
+  for (const item of items) {
+    const originalUrl = item.dataset.url;
+    const img = item.querySelector('img[data-src]');
+    const badge = item.querySelector('.cached-badge');
+    if (!img) continue;
+
+    try {
+      const cached = await isCached(originalUrl);
+      if (cached) {
+        const blobUrl = await getCachedUrl(originalUrl);
+        if (blobUrl && blobUrl !== originalUrl) {
+          img.src = blobUrl;
+          if (badge) badge.style.display = '';
+        }
+      } else {
+        img.src = img.dataset.src;
+      }
+    } catch (e) {
+      img.src = img.dataset.src;
+    }
+  }
 }
 
 /* ========== Utility ========== */
@@ -1154,6 +1473,7 @@ function formatTime() {
 /* ========== Initialization ========== */
 document.addEventListener('DOMContentLoaded', () => {
   loadHistory();
+  updateStorageBadge();
 });
 
 /* ========== Tab Navigation ========== */
