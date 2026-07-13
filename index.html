@@ -1657,6 +1657,8 @@ async function fetchPollinations(prompt, options = {}) {
 
   const response = await fetch(url, {
     signal: currentController?.signal,
+    mode: 'cors',
+    referrerPolicy: 'no-referrer',
     headers: {
       'Accept': 'image/*,image/png,image/jpeg,image/gif'
     }
