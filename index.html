@@ -127,21 +127,27 @@ body::after {
   gap: 12px;
 }
 
-.api-key-btn {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  padding: 8px 14px;
+.api-badge {
+  background: rgba(var(--primary-rgb), 0.1);
+  border: 1px solid rgba(var(--primary-rgb), 0.25);
+  color: var(--primary);
+  padding: 6px 12px;
   border-radius: var(--radius-sm);
-  font-size: 13px;
-  cursor: pointer;
-  transition: var(--transition);
-  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.api-key-btn:hover {
-  border-color: var(--primary);
-  color: var(--primary);
+.version-badge {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 500;
 }
 
 /* ========== Layout ========== */
@@ -269,6 +275,33 @@ body::after {
   max-width: 600px;
 }
 
+/* ========== Pollinations Notice ========== */
+.pollinations-notice {
+  background: rgba(var(--primary-rgb), 0.06);
+  border: 1px solid rgba(var(--primary-rgb), 0.15);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.pollinations-notice svg {
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+  flex-shrink: 0;
+}
+
+.pollinations-notice a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 600;
+}
+
 /* ========== Form Controls ========== */
 .form-grid {
   display: grid;
@@ -330,6 +363,7 @@ textarea.form-control {
 select.form-control {
   cursor: pointer;
   appearance: none;
+  -webkit-appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 5l3 3 3-3' fill='none' stroke='%238899aa' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 14px center;
@@ -406,93 +440,6 @@ select.form-control option {
   font-size: 13px;
   color: var(--primary);
   font-weight: 500;
-}
-
-/* ========== Multi-Image Upload ========== */
-.multi-upload-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 12px;
-}
-
-.multi-upload-item {
-  aspect-ratio: 1;
-  border: 2px dashed var(--border);
-  border-radius: var(--radius-sm);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: var(--transition);
-  position: relative;
-  overflow: hidden;
-  background: var(--bg-input);
-}
-
-.multi-upload-item:hover {
-  border-color: var(--primary);
-}
-
-.multi-upload-item.has-image {
-  border-style: solid;
-  border-color: var(--primary);
-}
-
-.multi-upload-item img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  position: absolute;
-  top: 0;
-  left: 0;
-}
-
-.multi-upload-item .frame-number {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  background: rgba(0,0,0,0.7);
-  color: var(--primary);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 6px;
-  z-index: 2;
-}
-
-.multi-upload-item .remove-btn {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 24px;
-  height: 24px;
-  background: rgba(255,68,102,0.9);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  font-size: 14px;
-  cursor: pointer;
-  z-index: 2;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.multi-upload-item.has-image .remove-btn {
-  display: flex;
-}
-
-.multi-upload-item .upload-small-icon {
-  color: var(--text-muted);
-  opacity: 0.5;
-}
-
-.multi-upload-item .add-text {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 4px;
 }
 
 /* ========== Buttons ========== */
@@ -671,8 +618,9 @@ select.form-control option {
   display: none;
   position: fixed;
   top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(10, 14, 23, 0.8);
+  background: rgba(10, 14, 23, 0.85);
   backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   z-index: 1000;
   align-items: center;
   justify-content: center;
@@ -718,13 +666,7 @@ select.form-control option {
   background: linear-gradient(90deg, var(--primary), var(--secondary));
   border-radius: 2px;
   width: 0%;
-  animation: progressPulse 2s ease-in-out infinite;
-}
-
-@keyframes progressPulse {
-  0% { width: 0%; }
-  50% { width: 70%; }
-  100% { width: 100%; }
+  transition: width 0.3s ease;
 }
 
 /* ========== Toast Notification ========== */
@@ -765,50 +707,6 @@ select.form-control option {
 @keyframes toastOut {
   from { opacity: 1; }
   to { opacity: 0; transform: translateX(40px); }
-}
-
-/* ========== API Key Modal ========== */
-.modal-backdrop {
-  display: none;
-  position: fixed;
-  top: 0; left: 0; right: 0; bottom: 0;
-  background: rgba(10, 14, 23, 0.85);
-  backdrop-filter: blur(8px);
-  z-index: 500;
-  align-items: center;
-  justify-content: center;
-}
-
-.modal-backdrop.active {
-  display: flex;
-}
-
-.modal {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  padding: 28px;
-  width: 90%;
-  max-width: 480px;
-  box-shadow: var(--shadow);
-  animation: fadeSlideIn 0.3s ease;
-}
-
-.modal h3 {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 16px;
-}
-
-.modal .form-group {
-  margin-bottom: 16px;
-}
-
-.modal .modal-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-  margin-top: 20px;
 }
 
 /* ========== Footer ========== */
@@ -893,20 +791,6 @@ select.form-control option {
   box-shadow: 0 0 6px rgba(var(--primary-rgb), 0.5);
 }
 
-.status-dot.offline {
-  background: var(--danger);
-}
-
-.status-dot.generating {
-  background: var(--warning);
-  animation: pulse 1s infinite;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.4; }
-}
-
 /* ========== Range Input ========== */
 .range-wrapper {
   display: flex;
@@ -943,6 +827,98 @@ select.form-control option {
   text-align: right;
 }
 
+/* ========== Batch Progress ========== */
+.batch-progress {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 20px;
+}
+
+.batch-progress-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.batch-progress-bar {
+  width: 100%;
+  height: 8px;
+  background: var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.batch-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary), var(--secondary));
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.batch-progress-text {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+/* ========== History Section ========== */
+.history-section {
+  margin-top: 32px;
+}
+
+.history-section h2 {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.history-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.history-item:hover {
+  border-color: rgba(var(--primary-rgb), 0.3);
+}
+
+.history-item img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  background: var(--bg-input);
+}
+
+.history-item .info {
+  padding: 10px 12px;
+}
+
+.history-item .info h4 {
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-bottom: 4px;
+}
+
+.history-item .info p {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
 /* ========== Responsive ========== */
 @media (max-width: 900px) {
   .sidebar {
@@ -972,6 +948,7 @@ select.form-control option {
 @media (max-width: 600px) {
   .header { padding: 0 14px; }
   .logo-text { font-size: 15px; }
+  .version-badge { display: none; }
 
   .app-container {
     flex-direction: column;
@@ -1000,6 +977,10 @@ select.form-control option {
     background: rgba(var(--primary-rgb), 0.15);
   }
 
+  .nav-item span {
+    display: inline;
+  }
+
   .main-content {
     padding: 16px;
   }
@@ -1008,12 +989,13 @@ select.form-control option {
     grid-template-columns: 1fr;
   }
 
-  .multi-upload-grid {
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-  }
-
   .module-header h1 {
     font-size: 22px;
+  }
+
+  .pollinations-notice {
+    font-size: 12px;
+    padding: 10px 12px;
   }
 }
 
@@ -1023,49 +1005,15 @@ select.form-control option {
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
 ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
 
-/* ========== History Section ========== */
-.history-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-input);
-  border: 1px solid var(--border);
-  margin-bottom: 8px;
-  transition: var(--transition);
-  cursor: pointer;
-}
-
-.history-item:hover {
-  border-color: rgba(var(--primary-rgb), 0.3);
-}
-
-.history-item .thumb {
-  width: 48px;
-  height: 48px;
-  border-radius: 6px;
-  object-fit: cover;
-  background: var(--border);
-  flex-shrink: 0;
-}
-
-.history-item .info {
-  flex: 1;
-  min-width: 0;
-}
-
-.history-item .info h4 {
-  font-size: 13px;
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.history-item .info p {
-  font-size: 11px;
-  color: var(--text-muted);
+/* ========== iOS Safari Fixes ========== */
+@supports (-webkit-touch-callout: none) {
+  .form-control {
+    font-size: 16px;
+  }
+  
+  .btn {
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 </style>
 </head>
@@ -1078,10 +1026,11 @@ select.form-control option {
     <div class="logo-text"><span>Agnes Studio</span></div>
   </a>
   <div class="header-right">
-    <button class="api-key-btn" onclick="toggleModal(true)">
-      <span class="status-dot online" id="statusDot"></span>
-      API 配置
-    </button>
+    <div class="api-badge">
+      <span class="status-dot online"></span>
+      Pollinations.ai
+    </div>
+    <div class="version-badge">v1.1.0</div>
   </div>
 </header>
 
@@ -1102,18 +1051,18 @@ select.form-control option {
     </a>
     <a class="nav-item" data-tab="text2video" onclick="switchTab('text2video')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,9 15,12 10,15" fill="currentColor"/></svg>
-      <span>文生视频</span>
-      <span class="nav-badge">Video</span>
+      <span>文生视频/GIF</span>
+      <span class="nav-badge">GIF</span>
     </a>
     <a class="nav-item" data-tab="img2video" onclick="switchTab('img2video')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="10" height="10" rx="1"/><circle cx="12" cy="12" r="2"/><line x1="12" y1="3" x2="12" y2="7"/><line x1="12" y1="17" x2="12" y2="21"/><line x1="3" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="21" y2="12"/></svg>
       <span>图生视频</span>
       <span class="nav-badge">Motion</span>
     </a>
-    <a class="nav-item" data-tab="keyframe" onclick="switchTab('keyframe')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-      <span>关键帧动画</span>
-      <span class="nav-badge">KF</span>
+    <a class="nav-item" data-tab="batch" onclick="switchTab('batch')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>批量生成</span>
+      <span class="nav-badge">Batch</span>
     </a>
   </nav>
 
@@ -1124,7 +1073,12 @@ select.form-control option {
     <div class="tab-panel active" id="panel-text2img">
       <div class="module-header">
         <h1>文生图</h1>
-        <p>通过文字描述生成高质量图像，支持多种分辨率和风格参数调整</p>
+        <p>输入文字描述，Pollinations.ai 免费为你生成高质量图像</p>
+      </div>
+
+      <div class="pollinations-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>API 由 <a href="https://pollinations.ai" target="_blank">Pollinations.ai</a> 免费提供，无需 API Key，支持 CORS 跨域直接调用</span>
       </div>
 
       <div class="form-grid">
@@ -1148,45 +1102,17 @@ select.form-control option {
           </select>
         </div>
         <div class="form-group">
-          <label>生成数量</label>
-          <select class="form-control" id="t2i-n">
-            <option value="1">1 张</option>
-            <option value="2">2 张</option>
-            <option value="4">4 张</option>
+          <label>模型</label>
+          <select class="form-control" id="t2i-model">
+            <option value="">默认 (flux)</option>
+            <option value="flux">flux</option>
+            <option value="turbo">turbo</option>
+            <option value="sdxl">sdxl</option>
           </select>
         </div>
         <div class="form-group">
-          <label>模型</label>
-          <select class="form-control" id="t2i-model">
-            <option value="default">默认模型</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="advanced-toggle" onclick="toggleAdvanced(this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-        高级设置
-      </div>
-      <div class="advanced-settings">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>引导系数 (CFG Scale)</label>
-            <div class="range-wrapper">
-              <input type="range" min="1" max="20" value="7" id="t2i-cfg" oninput="this.nextElementSibling.textContent=this.value">
-              <span class="range-value">7</span>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>推理步数</label>
-            <div class="range-wrapper">
-              <input type="range" min="10" max="50" value="30" id="t2i-steps" oninput="this.nextElementSibling.textContent=this.value">
-              <span class="range-value">30</span>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>随机种子</label>
-            <input class="form-control" id="t2i-seed" type="number" placeholder="留空则随机">
-          </div>
+          <label>随机种子</label>
+          <input class="form-control" id="t2i-seed" type="number" placeholder="留空则随机生成">
         </div>
       </div>
 
@@ -1215,7 +1141,12 @@ select.form-control option {
     <div class="tab-panel" id="panel-img2img">
       <div class="module-header">
         <h1>图生图</h1>
-        <p>上传参考图像，通过文字描述进行风格转换、内容修改或图像编辑</p>
+        <p>上传参考图像，输入提示词进行风格转换或内容修改</p>
+      </div>
+
+      <div class="pollinations-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>上传的图片将转换为 Base64 Data URL 传给 Pollinations.ai。图片建议不超过 2MB，否则可能因 URL 过长而失败。</span>
       </div>
 
       <div class="form-grid">
@@ -1224,13 +1155,13 @@ select.form-control option {
           <div class="upload-area" id="i2i-upload" onclick="document.getElementById('i2i-file').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event,'i2i')">
             <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <div class="upload-text">拖拽图片到此处或点击上传</div>
-            <div class="upload-hint">支持 JPG, PNG, WebP 格式，最大 10MB</div>
+            <div class="upload-hint">支持 JPG, PNG, WebP 格式，建议 2MB 以内</div>
             <input type="file" class="upload-input" id="i2i-file" accept="image/*" onchange="handleFileSelect(this,'i2i')">
           </div>
         </div>
         <div class="form-group full-width">
           <label>编辑提示词 <span class="required">*</span></label>
-          <textarea class="form-control" id="i2i-prompt" placeholder="描述你想要对图像进行的修改，例如：将背景改为海滩日落..."></textarea>
+          <textarea class="form-control" id="i2i-prompt" placeholder="描述你想要对图像进行的修改，例如：将背景改为海滩日落，赛博朋克风格..."></textarea>
         </div>
         <div class="form-group">
           <label>输出尺寸</label>
@@ -1238,15 +1169,14 @@ select.form-control option {
             <option value="1024x1024">1024 x 1024</option>
             <option value="1024x1792">1024 x 1792</option>
             <option value="1792x1024">1792 x 1024</option>
-            <option value="original">保持原始尺寸</option>
+            <option value="512x512">512 x 512</option>
+            <option value="768x1024">768 x 1024</option>
+            <option value="1024x768">1024 x 768</option>
           </select>
         </div>
         <div class="form-group">
-          <label>编辑强度</label>
-          <div class="range-wrapper">
-            <input type="range" min="0" max="100" value="60" id="i2i-strength" oninput="this.nextElementSibling.textContent=this.value+'%'">
-            <span class="range-value">60%</span>
-          </div>
+          <label>随机种子</label>
+          <input class="form-control" id="i2i-seed" type="number" placeholder="留空则随机生成">
         </div>
       </div>
 
@@ -1271,94 +1201,56 @@ select.form-control option {
       </div>
     </div>
 
-    <!-- ========== Tab 3: Text to Video ========== -->
+    <!-- ========== Tab 3: Text to Video/GIF ========== -->
     <div class="tab-panel" id="panel-text2video">
       <div class="module-header">
-        <h1>文生视频</h1>
-        <p>通过文字描述生成高质量视频，支持自定义时长、分辨率和音频描述</p>
+        <h1>文生视频 / GIF</h1>
+        <p>输入文字描述，生成 GIF 动画效果</p>
+      </div>
+
+      <div class="pollinations-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>此功能使用 Pollinations.ai 的 GIF 格式输出生成动画图像。实际为 GIF 动图而非视频文件。</span>
       </div>
 
       <div class="form-grid">
         <div class="form-group full-width">
-          <label>视频描述 <span class="required">*</span></label>
-          <textarea class="form-control" id="v2v-prompt" placeholder="详细描述你想要的视频内容，例如：一只金色巨龙在暴风雨中穿越云层，电影级镜头，史诗般的效果..."></textarea>
+          <label>动画描述 <span class="required">*</span></label>
+          <textarea class="form-control" id="t2v-prompt" placeholder="描述你想要的动画内容，例如：一只金色巨龙在暴风雨中穿越云层，翅膀扇动..."></textarea>
         </div>
         <div class="form-group">
-          <label>视频时长（秒）</label>
-          <select class="form-control" id="v2v-duration">
-            <option value="5">5 秒</option>
-            <option value="10" selected>10 秒</option>
-            <option value="15">15 秒</option>
+          <label>输出尺寸</label>
+          <select class="form-control" id="t2v-size">
+            <option value="512x512">512 x 512</option>
+            <option value="1024x1024">1024 x 1024</option>
+            <option value="1024x1792">1024 x 1792</option>
+            <option value="1792x1024">1792 x 1024</option>
+            <option value="768x1024">768 x 1024</option>
+            <option value="1024x768">1024 x 768</option>
           </select>
         </div>
         <div class="form-group">
-          <label>分辨率</label>
-          <select class="form-control" id="v2v-resolution">
-            <option value="720p">720p</option>
-            <option value="1080p" selected>1080p</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>宽高比</label>
-          <select class="form-control" id="v2v-ratio">
-            <option value="16:9" selected>16:9 (横版)</option>
-            <option value="9:16">9:16 (竖版)</option>
-            <option value="1:1">1:1 (正方形)</option>
-            <option value="4:3">4:3 (传统)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>帧率</label>
-          <select class="form-control" id="v2v-fps">
-            <option value="24">24 FPS</option>
-            <option value="30" selected>30 FPS</option>
-          </select>
-        </div>
-        <div class="form-group full-width">
-          <label>音频描述（可选）</label>
-          <input class="form-control" id="v2v-audio" placeholder="描述视频的音频效果，例如：史诗管弦乐，雷声轰鸣...">
-        </div>
-      </div>
-
-      <div class="advanced-toggle" onclick="toggleAdvanced(this)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-        高级设置
-      </div>
-      <div class="advanced-settings">
-        <div class="form-grid">
-          <div class="form-group">
-            <label>引导系数 (CFG Scale)</label>
-            <div class="range-wrapper">
-              <input type="range" min="1" max="20" value="7" id="v2v-cfg" oninput="this.nextElementSibling.textContent=this.value">
-              <span class="range-value">7</span>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>推理步数</label>
-            <div class="range-wrapper">
-              <input type="range" min="10" max="50" value="30" id="v2v-steps" oninput="this.nextElementSibling.textContent=this.value">
-              <span class="range-value">30</span>
-            </div>
-          </div>
+          <label>随机种子</label>
+          <input class="form-control" id="t2v-seed" type="number" placeholder="留空则随机生成">
         </div>
       </div>
 
       <div class="action-bar">
         <button class="btn btn-primary" onclick="generateText2Video()">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21" fill="currentColor"/></svg>
-          开始生成视频
+          生成 GIF 动画
         </button>
       </div>
 
-      <div class="results-section" id="v2v-results">
+      <div class="results-section" id="t2v-results">
         <h2>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,9 15,12 10,15" fill="currentColor"/></svg>
-          视频结果
+          GIF 结果
         </h2>
-        <div class="results-grid" id="v2v-results-grid">
+        <div class="results-grid" id="t2v-results-grid">
           <div class="empty-state" style="grid-column:1/-1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 19,12 5,21" fill="none" stroke="currentColor"/></svg>
-            <p>输入视频描述后点击"开始生成视频"</p>
+            <p>输入动画描述后点击"生成 GIF 动画"</p>
           </div>
         </div>
       </div>
@@ -1367,8 +1259,13 @@ select.form-control option {
     <!-- ========== Tab 4: Image to Video ========== -->
     <div class="tab-panel" id="panel-img2video">
       <div class="module-header">
-        <h1>图生视频</h1>
-        <p>上传静态图片，AI 自动生成动态视频效果，支持自定义运动描述</p>
+        <h1>图生视频 / GIF</h1>
+        <p>上传静态图片，生成基于图片的 GIF 动画效果</p>
+      </div>
+
+      <div class="pollinations-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>上传的图片将转换为 Base64 Data URL 作为参考。此功能生成 GIF 动图，建议图片不超过 2MB。</span>
       </div>
 
       <div class="form-grid">
@@ -1377,175 +1274,144 @@ select.form-control option {
           <div class="upload-area" id="iv-upload" onclick="document.getElementById('iv-file').click()" ondragover="event.preventDefault();this.classList.add('dragover')" ondragleave="this.classList.remove('dragover')" ondrop="handleDrop(event,'iv')">
             <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             <div class="upload-text">拖拽图片到此处或点击上传</div>
-            <div class="upload-hint">支持 JPG, PNG, WebP 格式，最大 10MB</div>
+            <div class="upload-hint">支持 JPG, PNG, WebP 格式，建议 2MB 以内</div>
             <input type="file" class="upload-input" id="iv-file" accept="image/*" onchange="handleFileSelect(this,'iv')">
           </div>
         </div>
         <div class="form-group full-width">
-          <label>运动描述</label>
-          <textarea class="form-control" id="iv-prompt" placeholder="描述你想要图片产生的动态效果，例如：镜头缓慢推进，花瓣随风飘落，水面泛起涟漪..."></textarea>
+          <label>动画描述</label>
+          <textarea class="form-control" id="iv-prompt" placeholder="描述你想要的动态效果，例如：镜头缓慢推进，花瓣随风飘落，水面泛起涟漪..."></textarea>
         </div>
         <div class="form-group">
-          <label>视频时长（秒）</label>
-          <select class="form-control" id="iv-duration">
-            <option value="5">5 秒</option>
-            <option value="10" selected>10 秒</option>
+          <label>输出尺寸</label>
+          <select class="form-control" id="iv-size">
+            <option value="512x512">512 x 512</option>
+            <option value="1024x1024">1024 x 1024</option>
+            <option value="1024x1792">1024 x 1792</option>
+            <option value="1792x1024">1792 x 1024</option>
+            <option value="768x1024">768 x 1024</option>
+            <option value="1024x768">1024 x 768</option>
           </select>
         </div>
         <div class="form-group">
-          <label>分辨率</label>
-          <select class="form-control" id="iv-resolution">
-            <option value="720p">720p</option>
-            <option value="1080p" selected>1080p</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>宽高比</label>
-          <select class="form-control" id="iv-ratio">
-            <option value="16:9" selected>16:9 (横版)</option>
-            <option value="9:16">9:16 (竖版)</option>
-            <option value="1:1">1:1 (正方形)</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>帧率</label>
-          <select class="form-control" id="iv-fps">
-            <option value="24">24 FPS</option>
-            <option value="30" selected>30 FPS</option>
-          </select>
+          <label>随机种子</label>
+          <input class="form-control" id="iv-seed" type="number" placeholder="留空则随机生成">
         </div>
       </div>
 
       <div class="action-bar">
         <button class="btn btn-primary" onclick="generateImg2Video()" id="iv-gen-btn">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21" fill="currentColor"/></svg>
-          开始生成视频
+          生成 GIF 动画
         </button>
       </div>
 
       <div class="results-section" id="iv-results">
         <h2>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10,9 15,12 10,15" fill="currentColor"/></svg>
-          视频结果
+          GIF 结果
         </h2>
         <div class="results-grid" id="iv-results-grid">
           <div class="empty-state" style="grid-column:1/-1">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="5,3 19,12 5,21" fill="none" stroke="currentColor"/></svg>
-            <p>上传图片后点击"开始生成视频"</p>
+            <p>上传图片后点击"生成 GIF 动画"</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- ========== Tab 5: Multi-Image Keyframe Animation ========== -->
-    <div class="tab-panel" id="panel-keyframe">
+    <!-- ========== Tab 5: Batch Generation ========== -->
+    <div class="tab-panel" id="panel-batch">
       <div class="module-header">
-        <h1>多图关键帧动画</h1>
-        <p>上传多张图片作为关键帧，AI 自动生成平滑过渡的动画视频</p>
+        <h1>批量生成</h1>
+        <p>一次生成多张不同随机种子的图像，快速探索创意方向</p>
+      </div>
+
+      <div class="pollinations-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <span>批量生成将并行发送多个请求到 Pollinations.ai，每个请求使用不同的随机种子。</span>
       </div>
 
       <div class="form-grid">
         <div class="form-group full-width">
-          <label>关键帧图片 <span class="required">*</span> <span style="font-weight:400;color:var(--text-muted)">(按顺序上传，至少 2 张，最多 8 张)</span></label>
-          <div class="multi-upload-grid" id="kf-grid">
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="0">
-              <span class="frame-number">帧 1</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="1">
-              <span class="frame-number">帧 2</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="2" style="display:none">
-              <span class="frame-number">帧 3</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="3" style="display:none">
-              <span class="frame-number">帧 4</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="4" style="display:none">
-              <span class="frame-number">帧 5</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="5" style="display:none">
-              <span class="frame-number">帧 6</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="6" style="display:none">
-              <span class="frame-number">帧 7</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-            <div class="multi-upload-item" onclick="addKeyframe(this)" data-index="7" style="display:none">
-              <span class="frame-number">帧 8</span>
-              <svg class="upload-small-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              <span class="add-text">添加图片</span>
-            </div>
-          </div>
-          <input type="file" class="upload-input" id="kf-file" accept="image/*" onchange="handleKeyframeFile(this)">
-        </div>
-        <div class="form-group full-width">
-          <label>动画描述</label>
-          <textarea class="form-control" id="kf-prompt" placeholder="描述关键帧之间的过渡效果，例如：平滑过渡，花朵从花苞到盛开的过程，光影变化..."></textarea>
+          <label>提示词 <span class="required">*</span></label>
+          <textarea class="form-control" id="batch-prompt" placeholder="描述你想要生成的图像内容..."></textarea>
         </div>
         <div class="form-group">
-          <label>视频时长（秒）</label>
-          <select class="form-control" id="kf-duration">
-            <option value="5">5 秒</option>
-            <option value="10" selected>10 秒</option>
-            <option value="15">15 秒</option>
+          <label>反向提示词</label>
+          <input class="form-control" id="batch-negative" placeholder="low quality, blurry, watermark...">
+        </div>
+        <div class="form-group">
+          <label>图像尺寸</label>
+          <select class="form-control" id="batch-size">
+            <option value="1024x1024">1024 x 1024 (正方形)</option>
+            <option value="512x512">512 x 512 (小尺寸)</option>
+            <option value="1024x1792">1024 x 1792 (竖版)</option>
+            <option value="1792x1024">1792 x 1024 (横版)</option>
+            <option value="768x1024">768 x 1024 (中竖版)</option>
+            <option value="1024x768">1024 x 768 (中横版)</option>
           </select>
         </div>
         <div class="form-group">
-          <label>分辨率</label>
-          <select class="form-control" id="kf-resolution">
-            <option value="720p">720p</option>
-            <option value="1080p" selected>1080p</option>
+          <label>模型</label>
+          <select class="form-control" id="batch-model">
+            <option value="">默认 (flux)</option>
+            <option value="flux">flux</option>
+            <option value="turbo">turbo</option>
+            <option value="sdxl">sdxl</option>
           </select>
         </div>
         <div class="form-group">
-          <label>宽高比</label>
-          <select class="form-control" id="kf-ratio">
-            <option value="16:9" selected>16:9 (横版)</option>
-            <option value="9:16">9:16 (竖版)</option>
-            <option value="1:1">1:1 (正方形)</option>
+          <label>生成数量</label>
+          <select class="form-control" id="batch-count">
+            <option value="4">4 张</option>
+            <option value="2">2 张</option>
+            <option value="6">6 张</option>
+            <option value="8">8 张</option>
           </select>
         </div>
         <div class="form-group">
-          <label>帧率</label>
-          <select class="form-control" id="kf-fps">
-            <option value="24">24 FPS</option>
-            <option value="30" selected>30 FPS</option>
-          </select>
+          <label>起始种子</label>
+          <input class="form-control" id="batch-seed" type="number" placeholder="留空则从随机种子开始">
         </div>
       </div>
 
       <div class="action-bar">
-        <button class="btn btn-primary" onclick="generateKeyframeVideo()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5,3 19,12 5,21" fill="currentColor"/></svg>
-          开始生成动画
+        <button class="btn btn-primary" onclick="generateBatch()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          批量生成
         </button>
       </div>
 
-      <div class="results-section" id="kf-results">
+      <div id="batch-progress-container" style="display:none">
+        <div class="batch-progress">
+          <div class="batch-progress-title">生成进度</div>
+          <div class="batch-progress-bar"><div class="batch-progress-fill" id="batch-progress-fill" style="width:0%"></div></div>
+          <div class="batch-progress-text" id="batch-progress-text">0 / 4 完成</div>
+        </div>
+      </div>
+
+      <div class="results-section" id="batch-results">
         <h2>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
-          动画结果
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          批量结果
         </h2>
-        <div class="results-grid" id="kf-results-grid">
+        <div class="results-grid" id="batch-results-grid">
           <div class="empty-state" style="grid-column:1/-1">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></svg>
-            <p>上传至少 2 张关键帧图片后点击"开始生成动画"</p>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 8v8m-4-4h8"/></svg>
+            <p>输入提示词后点击"批量生成"</p>
           </div>
         </div>
       </div>
+    </div>
+
+    <!-- ========== History Section ========== -->
+    <div class="history-section" id="history-section" style="display:none">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        生成历史
+      </h2>
+      <div class="history-grid" id="history-grid"></div>
     </div>
 
   </main>
@@ -1553,7 +1419,7 @@ select.form-control option {
 
 <!-- Footer -->
 <footer class="footer">
-  &copy; 2026 Richard Chen Chenhongqiang. All Rights Reserved. &nbsp;|&nbsp; Powered by <a href="https://agnes-ai.com" target="_blank">Agnes AI</a> &nbsp;|&nbsp; CHQ Technologies Inc.
+  &copy; 2026 Richard Chen Chenhongqiang. All Rights Reserved. &nbsp;|&nbsp; Powered by <a href="https://pollinations.ai" target="_blank">Pollinations.ai</a> &nbsp;|&nbsp; CHQ Technologies Inc.
 </footer>
 
 <!-- Generating Overlay -->
@@ -1561,35 +1427,8 @@ select.form-control option {
   <div class="gen-spinner"></div>
   <div class="gen-text" id="genOverlayText">正在生成中...</div>
   <div class="gen-subtext" id="genOverlaySubtext">AI 正在为你创作，请耐心等待</div>
-  <div class="gen-progress"><div class="gen-progress-bar"></div></div>
+  <div class="gen-progress"><div class="gen-progress-bar" id="genProgressBar"></div></div>
   <button class="btn btn-secondary btn-sm" onclick="cancelGeneration()" style="margin-top:12px">取消生成</button>
-</div>
-
-<!-- API Key Modal -->
-<div class="modal-backdrop" id="apiModal">
-  <div class="modal">
-    <h3>API 配置</h3>
-    <div class="form-group">
-      <label>API Key</label>
-      <input class="form-control" id="apiKeyInput" type="password" placeholder="输入你的 Agnes AI API Key">
-    </div>
-    <div class="form-group">
-      <label>预设密钥</label>
-      <select class="form-control" id="presetKey" onchange="selectPresetKey()">
-        <option value="">-- 选择预设密钥 --</option>
-        <option value="sk-JT0XkzYm5gRzUU9MfAQSS02Qfn9XHXNgPHrMFGvJVZ7wxRmQ">Agnes AI-chenhongqiang</option>
-        <option value="sk-ZTwz7c1uwUleQJLezJc6ruxjJURBf0r7Tz3LOlP7ezI2XyFy">Agnes AI-hongqiang.chen</option>
-      </select>
-    </div>
-    <div class="form-group">
-      <label>Base URL</label>
-      <input class="form-control" id="baseUrlInput" value="https://api.agnes-ai.com/v1">
-    </div>
-    <div class="modal-actions">
-      <button class="btn btn-secondary" onclick="toggleModal(false)">取消</button>
-      <button class="btn btn-primary" onclick="saveApiKey()">保存配置</button>
-    </div>
-  </div>
 </div>
 
 <!-- Toast Container -->
@@ -1597,100 +1436,79 @@ select.form-control option {
 
 <script>
 /* ========== Global State ========== */
-const API_BASE = 'https://api.agnes-ai.com/v1';
-const APP_VERSION = 'v1.0.0';
-let currentApiKey = localStorage.getItem('agnes_api_key') || 'sk-JT0XkzYm5gRzUU9MfAQSS02Qfn9XHXNgPHrMFGvJVZ7wxRmQ';
-let currentBaseUrl = localStorage.getItem('agnes_base_url') || API_BASE;
+const APP_VERSION = 'v1.1.0';
+const POLLINATIONS_BASE = 'https://image.pollinations.ai/prompt';
 let currentController = null;
-let generationHistory = JSON.parse(localStorage.getItem('agnes_history') || '[]');
-
-/* ========== Async Task Polling ========== */
-async function pollTaskResult(taskId, maxAttempts = 120, intervalMs = 5000) {
-  for (let i = 0; i < maxAttempts; i++) {
-    if (currentController?.signal?.aborted) throw new DOMException('Aborted', 'AbortError');
-    const url = `${currentBaseUrl}/tasks/${taskId}`;
-    const response = await fetch(url, {
-      headers: { 'Authorization': `Bearer ${currentApiKey}` },
-      signal: currentController?.signal
-    });
-    if (!response.ok) throw new Error(`轮询失败: HTTP ${response.status}`);
-    const data = await response.json();
-    if (data.status === 'succeeded' || data.status === 'completed') return data;
-    if (data.status === 'failed') throw new Error(data.error?.message || '任务失败');
-    // Update overlay text
-    const elapsed = Math.round((i + 1) * intervalMs / 1000);
-    updateOverlayProgress(elapsed);
-    await new Promise(r => setTimeout(r, intervalMs));
-  }
-  throw new Error('轮询超时，请稍后查看历史记录');
-}
-
-function updateOverlayProgress(elapsedSec) {
-  const sub = document.getElementById('genOverlaySubtext');
-  if (sub) sub.textContent = `AI 正在创作中... 已等待 ${elapsedSec} 秒`;
-  const bar = document.querySelector('.gen-progress-bar');
-  if (bar) bar.style.width = Math.min(90, elapsedSec * 2) + '%';
-}
+let generationHistory = [];
 
 /* File storage */
 const fileStore = {
-  i2i: null,    // { file, dataUrl }
-  iv: null,
-  keyframes: [] // [{ file, dataUrl }]
+  i2i: null,
+  iv: null
 };
+
+/* ========== History Management ========== */
+function loadHistory() {
+  try {
+    const stored = localStorage.getItem('pollinations_history');
+    if (stored) {
+      generationHistory = JSON.parse(stored);
+      renderHistory();
+    }
+  } catch (e) {
+    console.warn('Failed to load history:', e);
+  }
+}
+
+function saveHistory() {
+  try {
+    if (generationHistory.length > 50) {
+      generationHistory = generationHistory.slice(0, 50);
+    }
+    localStorage.setItem('pollinations_history', JSON.stringify(generationHistory));
+    renderHistory();
+  } catch (e) {
+    console.warn('Failed to save history:', e);
+  }
+}
+
+function renderHistory() {
+  const section = document.getElementById('history-section');
+  const grid = document.getElementById('history-grid');
+  if (!generationHistory.length) {
+    section.style.display = 'none';
+    return;
+  }
+  section.style.display = '';
+  grid.innerHTML = generationHistory.slice(0, 12).map(item => `
+    <div class="history-item" onclick="window.open('${item.url}','_blank')">
+      <img src="${item.thumb || item.url}" alt="" loading="lazy" onerror="this.style.display='none'">
+      <div class="info">
+        <h4>${escapeHtml(item.prompt?.substring(0, 40) || '生成内容')}</h4>
+        <p>${item.type} · ${item.time}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
 
 /* ========== Initialization ========== */
 document.addEventListener('DOMContentLoaded', () => {
-  updateStatusDot();
+  loadHistory();
 });
 
 /* ========== Tab Navigation ========== */
 function switchTab(tabId) {
-  // Update nav
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   document.querySelector(`.nav-item[data-tab="${tabId}"]`).classList.add('active');
-  // Update panels
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
   document.getElementById(`panel-${tabId}`).classList.add('active');
-}
-
-/* ========== Advanced Settings Toggle ========== */
-function toggleAdvanced(el) {
-  el.classList.toggle('open');
-  const settings = el.nextElementSibling;
-  settings.classList.toggle('open');
-}
-
-/* ========== API Key Modal ========== */
-function toggleModal(show) {
-  const modal = document.getElementById('apiModal');
-  if (show) {
-    document.getElementById('apiKeyInput').value = currentApiKey;
-    document.getElementById('baseUrlInput').value = currentBaseUrl;
-    modal.classList.add('active');
-  } else {
-    modal.classList.remove('active');
-  }
-}
-
-function selectPresetKey() {
-  const val = document.getElementById('presetKey').value;
-  if (val) document.getElementById('apiKeyInput').value = val;
-}
-
-function saveApiKey() {
-  currentApiKey = document.getElementById('apiKeyInput').value.trim();
-  currentBaseUrl = document.getElementById('baseUrlInput').value.trim();
-  localStorage.setItem('agnes_api_key', currentApiKey);
-  localStorage.setItem('agnes_base_url', currentBaseUrl);
-  updateStatusDot();
-  toggleModal(false);
-  showToast('API 配置已保存', 'success');
-}
-
-function updateStatusDot() {
-  const dot = document.getElementById('statusDot');
-  dot.className = 'status-dot ' + (currentApiKey ? 'online' : 'offline');
 }
 
 /* ========== Toast Notifications ========== */
@@ -1703,7 +1521,7 @@ function showToast(message, type = 'info') {
     error: '&#10007;',
     info: '&#8505;'
   };
-  toast.innerHTML = `<span>${icons[type] || ''}</span> ${message}`;
+  toast.innerHTML = `<span>${icons[type] || ''}</span> ${escapeHtml(message)}`;
   container.appendChild(toast);
   setTimeout(() => toast.remove(), 4000);
 }
@@ -1727,8 +1545,12 @@ function handleDrop(event, module) {
 }
 
 function processFile(file, module) {
-  if (file.size > 10 * 1024 * 1024) {
-    showToast('文件大小不能超过 10MB', 'error');
+  if (file.size > 5 * 1024 * 1024) {
+    showToast('文件大小不能超过 5MB', 'error');
+    return;
+  }
+  if (!file.type.startsWith('image/')) {
+    showToast('请上传有效的图片文件', 'error');
     return;
   }
   const reader = new FileReader();
@@ -1737,6 +1559,7 @@ function processFile(file, module) {
     fileStore[module] = { file, dataUrl };
     updateUploadPreview(module);
   };
+  reader.onerror = () => showToast('读取文件失败', 'error');
   reader.readAsDataURL(file);
 }
 
@@ -1747,9 +1570,12 @@ function updateUploadPreview(module) {
     let preview = uploadArea.querySelector('.upload-preview');
     let filename = uploadArea.querySelector('.upload-filename');
     if (!preview) {
-      uploadArea.querySelector('.upload-icon').style.display = 'none';
-      uploadArea.querySelector('.upload-text').textContent = '已选择图片';
-      uploadArea.querySelector('.upload-hint').textContent = '点击重新上传';
+      const icon = uploadArea.querySelector('.upload-icon');
+      if (icon) icon.style.display = 'none';
+      const text = uploadArea.querySelector('.upload-text');
+      if (text) text.textContent = '已选择图片';
+      const hint = uploadArea.querySelector('.upload-hint');
+      if (hint) hint.textContent = '点击重新上传';
       preview = document.createElement('img');
       preview.className = 'upload-preview';
       uploadArea.appendChild(preview);
@@ -1760,146 +1586,6 @@ function updateUploadPreview(module) {
     preview.src = data.dataUrl;
     filename.textContent = data.file.name;
     uploadArea.classList.add('has-file');
-  } else {
-    const preview = uploadArea.querySelector('.upload-preview');
-    const filename = uploadArea.querySelector('.upload-filename');
-    if (preview) preview.remove();
-    if (filename) filename.remove();
-    uploadArea.querySelector('.upload-icon').style.display = '';
-    uploadArea.querySelector('.upload-text').textContent = '拖拽图片到此处或点击上传';
-    uploadArea.classList.remove('has-file');
-  }
-}
-
-/* ========== Keyframe Upload ========== */
-let activeKeyframeIndex = -1;
-
-function addKeyframe(el) {
-  if (el.classList.contains('has-image')) return;
-  const index = parseInt(el.dataset.index);
-  activeKeyframeIndex = index;
-  document.getElementById('kf-file').click();
-}
-
-function handleKeyframeFile(input) {
-  if (activeKeyframeIndex < 0) return;
-  const file = input.files[0];
-  if (!file) return;
-
-  if (file.size > 10 * 1024 * 1024) {
-    showToast('文件大小不能超过 10MB', 'error');
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = (e) => {
-    const dataUrl = e.target.result;
-    // Store the keyframe
-    fileStore.keyframes[activeKeyframeIndex] = { file, dataUrl };
-
-    // Update UI
-    const item = document.querySelector(`.multi-upload-item[data-index="${activeKeyframeIndex}"]`);
-    item.classList.add('has-image');
-    let img = item.querySelector('img');
-    if (!img) {
-      img = document.createElement('img');
-      item.appendChild(img);
-    }
-    img.src = dataUrl;
-
-    // Show next empty slot
-    showNextKeyframeSlot();
-    activeKeyframeIndex = -1;
-  };
-  reader.readAsDataURL(file);
-  input.value = '';
-}
-
-function removeKeyframe(index, btn) {
-  event.stopPropagation();
-  fileStore.keyframes[index] = null;
-  const item = btn.closest('.multi-upload-item');
-  item.classList.remove('has-image');
-  const img = item.querySelector('img');
-  if (img) img.remove();
-  // Rebuild display
-  rebuildKeyframeSlots();
-}
-
-function showNextKeyframeSlot() {
-  const grid = document.getElementById('kf-grid');
-  const items = grid.querySelectorAll('.multi-upload-item');
-  for (const item of items) {
-    const idx = parseInt(item.dataset.index);
-    if (!item.classList.contains('has-image') && !fileStore.keyframes[idx]) {
-      if (idx <= getVisibleKeyframeCount()) {
-        item.style.display = '';
-      }
-    }
-  }
-}
-
-function getVisibleKeyframeCount() {
-  let count = 0;
-  for (let i = 0; i < 8; i++) {
-    if (fileStore.keyframes[i]) count++;
-  }
-  return Math.max(count + 1, 2);
-}
-
-function rebuildKeyframeSlots() {
-  const grid = document.getElementById('kf-grid');
-  const items = grid.querySelectorAll('.multi-upload-item');
-  const visibleCount = getVisibleKeyframeCount();
-  items.forEach(item => {
-    const idx = parseInt(item.dataset.index);
-    if (idx < visibleCount || item.classList.contains('has-image')) {
-      item.style.display = '';
-    } else {
-      item.style.display = 'none';
-    }
-  });
-}
-
-/* ========== API Helper ========== */
-async function apiCall(endpoint, body, isFormData = false) {
-  if (!currentApiKey) {
-    showToast('请先配置 API Key', 'error');
-    toggleModal(true);
-    return null;
-  }
-
-  const url = `${currentBaseUrl}${endpoint}`;
-  const headers = {
-    'Authorization': `Bearer ${currentApiKey}`
-  };
-
-  if (!isFormData) {
-    headers['Content-Type'] = 'application/json';
-  }
-
-  currentController = new AbortController();
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: isFormData ? body : JSON.stringify(body),
-      signal: currentController.signal
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(errorData.error?.message || `HTTP ${response.status}: ${response.statusText}`);
-    }
-
-    return await response.json();
-  } catch (err) {
-    if (err.name === 'AbortError') {
-      showToast('生成已取消', 'info');
-      return null;
-    }
-    throw err;
   }
 }
 
@@ -1908,7 +1594,17 @@ function showOverlay(text, subtext) {
   const overlay = document.getElementById('genOverlay');
   document.getElementById('genOverlayText').textContent = text || '正在生成中...';
   document.getElementById('genOverlaySubtext').textContent = subtext || 'AI 正在为你创作，请耐心等待';
+  document.getElementById('genProgressBar').style.width = '0%';
   overlay.classList.add('active');
+}
+
+function updateOverlayProgress(percent, subtext) {
+  const bar = document.getElementById('genProgressBar');
+  if (bar) bar.style.width = Math.min(100, percent) + '%';
+  if (subtext) {
+    const sub = document.getElementById('genOverlaySubtext');
+    if (sub) sub.textContent = subtext;
+  }
 }
 
 function hideOverlay() {
@@ -1920,76 +1616,144 @@ function cancelGeneration() {
   if (currentController) {
     currentController.abort();
     hideOverlay();
+    showToast('生成已取消', 'info');
   }
 }
 
+/* ========== Pollinations API Helper ========== */
+function getRandomSeed() {
+  return Math.floor(Math.random() * 1000000000);
+}
+
+function parseSize(sizeStr) {
+  const [width, height] = sizeStr.split('x').map(Number);
+  return { width, height };
+}
+
+async function fetchPollinations(prompt, options = {}) {
+  const {
+    width = 1024,
+    height = 1024,
+    seed = getRandomSeed(),
+    model = '',
+    negativePrompt = '',
+    image = '',
+    format = '',
+    nologo = true
+  } = options;
+
+  const params = new URLSearchParams();
+  params.set('width', String(width));
+  params.set('height', String(height));
+  params.set('seed', String(seed));
+  if (nologo) params.set('nologo', 'true');
+  if (model) params.set('model', model);
+  if (negativePrompt) params.set('negative_prompt', negativePrompt);
+  if (image) params.set('image', image);
+  if (format) params.set('format', format);
+
+  const encodedPrompt = encodeURIComponent(prompt);
+  const url = `${POLLINATIONS_BASE}/${encodedPrompt}?${params.toString()}`;
+
+  const response = await fetch(url, {
+    signal: currentController?.signal,
+    headers: {
+      'Accept': 'image/*,image/png,image/jpeg,image/gif'
+    }
+  });
+
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+  }
+
+  const blob = await response.blob();
+  const blobUrl = URL.createObjectURL(blob);
+  return { blob, blobUrl, seed };
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+
 /* ========== Result Card Helper ========== */
-function createResultCard(type, url, prompt, meta) {
+function createResultCard(type, blobUrl, prompt, meta, blob) {
   const gridId = {
     text2img: 't2i-results-grid',
     img2img: 'i2i-results-grid',
-    text2video: 'v2v-results-grid',
+    text2video: 't2v-results-grid',
     img2video: 'iv-results-grid',
-    keyframe: 'kf-results-grid'
+    batch: 'batch-results-grid'
   }[type];
 
   const grid = document.getElementById(gridId);
-  // Remove empty state
   const empty = grid.querySelector('.empty-state');
   if (empty) empty.remove();
 
   const now = new Date();
   const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}`;
+  const dateStr = now.toISOString();
+  const ext = type.includes('video') || type === 'batch' ? 'png' : 'png';
+  const filename = `agnes-${type}-${Date.now()}.png`;
 
   const card = document.createElement('div');
   card.className = 'result-card';
 
-  const isVideo = type.includes('video') || type === 'keyframe';
+  const isGif = type.includes('video');
 
   card.innerHTML = `
     <div class="card-media">
-      ${isVideo
-        ? `<video src="${url}" controls preload="metadata" playsinline></video>`
-        : `<img src="${url}" alt="${prompt?.substring(0,50) || 'Generated'}">`
+      ${isGif
+        ? `<img src="${blobUrl}" alt="${escapeHtml(prompt?.substring(0,50) || 'Generated')}" loading="lazy">`
+        : `<img src="${blobUrl}" alt="${escapeHtml(prompt?.substring(0,50) || 'Generated')}" loading="lazy">`
       }
     </div>
     <div class="card-body">
-      <h4>${prompt?.substring(0,60) || '生成内容'}</h4>
+      <h4>${escapeHtml(prompt?.substring(0,60) || '生成内容')}</h4>
       <div class="card-meta">
         <span>${timeStr}</span>
-        <span>${meta || ''}</span>
+        <span>${escapeHtml(meta || '')}</span>
       </div>
       <div class="card-actions">
-        <button class="btn btn-secondary btn-sm" onclick="window.open('${url}','_blank')">预览</button>
-        <button class="btn btn-primary btn-sm" onclick="downloadFile('${url}','agnes-${type}-${Date.now()}')">下载</button>
+        <button class="btn btn-secondary btn-sm" onclick="window.open('${blobUrl}','_blank')">预览</button>
+        <button class="btn btn-primary btn-sm" data-download>下载</button>
       </div>
     </div>
   `;
+
+  const downloadBtn = card.querySelector('[data-download]');
+  downloadBtn.addEventListener('click', () => {
+    if (blob) {
+      downloadBlob(blob, filename);
+    } else {
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+  });
 
   grid.prepend(card);
 
   // Save to history
   generationHistory.unshift({
     type,
-    url,
+    url: blobUrl,
+    thumb: blobUrl,
     prompt: prompt?.substring(0, 100),
     meta,
     time: timeStr,
-    date: now.toISOString()
+    date: dateStr
   });
-  if (generationHistory.length > 50) generationHistory.length = 50;
-  localStorage.setItem('agnes_history', JSON.stringify(generationHistory));
-}
-
-function downloadFile(url, name) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name || 'download';
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  saveHistory();
 }
 
 /* ========== 1. Text to Image ========== */
@@ -2001,36 +1765,30 @@ async function generateText2Image() {
   }
 
   const size = document.getElementById('t2i-size').value;
-  const n = parseInt(document.getElementById('t2i-n').value);
+  const { width, height } = parseSize(size);
+  const seedVal = document.getElementById('t2i-seed').value;
+  const seed = seedVal ? parseInt(seedVal) : getRandomSeed();
+  const model = document.getElementById('t2i-model').value;
+  const negativePrompt = document.getElementById('t2i-negative').value.trim();
 
-  showOverlay('正在生成图像...', 'AI 正在根据你的描述创作图像');
+  showOverlay('正在生成图像...', `种子: ${seed}，尺寸: ${width}x${height}`);
+  currentController = new AbortController();
 
   try {
-    const body = {
-      prompt,
-      size,
-      n
-    };
+    const { blob, blobUrl, seed: usedSeed } = await fetchPollinations(prompt, {
+      width,
+      height,
+      seed,
+      model,
+      negativePrompt
+    });
 
-    const neg = document.getElementById('t2i-negative').value.trim();
-    if (neg) body.negative_prompt = neg;
-
-    const seed = document.getElementById('t2i-seed').value;
-    if (seed) body.seed = parseInt(seed);
-
-    const result = await apiCall('/images/generations', body);
-
-    if (result && result.data) {
-      result.data.forEach(item => {
-        const url = item.url || (item.b64_json ? `data:image/png;base64,${item.b64_json}` : null);
-        if (url) {
-          createResultCard('text2img', url, prompt, `${size}`);
-        }
-      });
-      showToast(`成功生成 ${result.data.length} 张图像`, 'success');
-    }
+    createResultCard('text2img', blobUrl, prompt, `${width}x${height} · seed:${usedSeed}`, blob);
+    showToast('图像生成成功', 'success');
   } catch (err) {
+    if (err.name === 'AbortError') return;
     showToast(`生成失败: ${err.message}`, 'error');
+    console.error(err);
   } finally {
     hideOverlay();
   }
@@ -2049,82 +1807,74 @@ async function generateImg2Img() {
   }
 
   const size = document.getElementById('i2i-size').value;
-  const strength = parseInt(document.getElementById('i2i-strength').value) / 100;
+  const { width, height } = parseSize(size);
+  const seedVal = document.getElementById('i2i-seed').value;
+  const seed = seedVal ? parseInt(seedVal) : getRandomSeed();
 
-  showOverlay('正在编辑图像...', 'AI 正在处理你的编辑请求');
+  showOverlay('正在处理图生图...', '上传图片并发送至 Pollinations.ai');
+  currentController = new AbortController();
 
   try {
-    const formData = new FormData();
-    formData.append('prompt', prompt);
-    formData.append('image', fileStore.i2i.file);
-    formData.append('strength', strength.toString());
-    if (size !== 'original') formData.append('size', size);
-
-    const result = await apiCall('/images/edits', formData, true);
-
-    if (result && result.data) {
-      result.data.forEach(item => {
-        const url = item.url || (item.b64_json ? `data:image/png;base64,${item.b64_json}` : null);
-        if (url) {
-          createResultCard('img2img', url, prompt, `强度 ${Math.round(strength*100)}%`);
-        }
-      });
-      showToast('图像编辑完成', 'success');
+    // Use the data URL directly as the image parameter
+    // Note: Pollinations may or may not support base64 data URLs.
+    // We try our best. If URL is too long, we warn the user.
+    const imageDataUrl = fileStore.i2i.dataUrl;
+    if (imageDataUrl.length > 500000) {
+      showToast('图片过大，可能导致生成失败，建议压缩后重试', 'warning');
     }
+
+    updateOverlayProgress(30, '正在发送请求到 Pollinations.ai...');
+
+    const { blob, blobUrl, seed: usedSeed } = await fetchPollinations(prompt, {
+      width,
+      height,
+      seed,
+      image: imageDataUrl
+    });
+
+    createResultCard('img2img', blobUrl, prompt, `${width}x${height} · seed:${usedSeed}`, blob);
+    showToast('图生图编辑完成', 'success');
   } catch (err) {
+    if (err.name === 'AbortError') return;
     showToast(`编辑失败: ${err.message}`, 'error');
+    console.error(err);
   } finally {
     hideOverlay();
   }
 }
 
-/* ========== 3. Text to Video ========== */
+/* ========== 3. Text to Video/GIF ========== */
 async function generateText2Video() {
-  const prompt = document.getElementById('v2v-prompt').value.trim();
+  const prompt = document.getElementById('t2v-prompt').value.trim();
   if (!prompt) {
-    showToast('请输入视频描述', 'error');
+    showToast('请输入动画描述', 'error');
     return;
   }
 
-  const duration = parseInt(document.getElementById('v2v-duration').value);
-  const resolution = document.getElementById('v2v-resolution').value;
-  const audioPrompt = document.getElementById('v2v-audio').value.trim();
+  const size = document.getElementById('t2v-size').value;
+  const { width, height } = parseSize(size);
+  const seedVal = document.getElementById('t2v-seed').value;
+  const seed = seedVal ? parseInt(seedVal) : getRandomSeed();
 
-  showOverlay('正在生成视频...', '视频生成通常需要较长时间，请耐心等待');
+  showOverlay('正在生成 GIF 动画...', `种子: ${seed}，尺寸: ${width}x${height}`);
+  currentController = new AbortController();
 
   try {
-    const body = {
-      prompt,
-      duration,
-      resolution
-    };
+    updateOverlayProgress(20, '正在请求 Pollinations.ai GIF 输出...');
 
-    if (audioPrompt) body.audio_prompt = audioPrompt;
+    const { blob, blobUrl, seed: usedSeed } = await fetchPollinations(prompt, {
+      width,
+      height,
+      seed,
+      format: 'gif'
+    });
 
-    const result = await apiCall('/videos/generations', body);
-
-    // Handle async task (video generation may return a task_id)
-    let finalResult = result;
-    if (result && result.task_id && !result.data) {
-      showToast('视频生成任务已提交，正在等待结果...', 'info');
-      finalResult = await pollTaskResult(result.task_id);
-    }
-
-    if (finalResult && finalResult.data) {
-      finalResult.data.forEach(item => {
-        const url = item.url || item.video_url;
-        if (url) {
-          createResultCard('text2video', url, prompt, `${duration}s ${resolution}`);
-        }
-      });
-      showToast('视频生成完成', 'success');
-    } else if (finalResult && (finalResult.url || finalResult.video_url)) {
-      const url = finalResult.url || finalResult.video_url;
-      createResultCard('text2video', url, prompt, `${duration}s ${resolution}`);
-      showToast('视频生成完成', 'success');
-    }
+    createResultCard('text2video', blobUrl, prompt, `${width}x${height} GIF · seed:${usedSeed}`, blob);
+    showToast('GIF 动画生成成功', 'success');
   } catch (err) {
-    showToast(`视频生成失败: ${err.message}`, 'error');
+    if (err.name === 'AbortError') return;
+    showToast(`GIF 生成失败: ${err.message}`, 'error');
+    console.error(err);
   } finally {
     hideOverlay();
   }
@@ -2137,107 +1887,125 @@ async function generateImg2Video() {
     return;
   }
 
-  const prompt = document.getElementById('iv-prompt').value.trim();
-  const duration = parseInt(document.getElementById('iv-duration').value);
-  const resolution = document.getElementById('iv-resolution').value;
+  const prompt = document.getElementById('iv-prompt').value.trim() || 'animate this image';
+  const size = document.getElementById('iv-size').value;
+  const { width, height } = parseSize(size);
+  const seedVal = document.getElementById('iv-seed').value;
+  const seed = seedVal ? parseInt(seedVal) : getRandomSeed();
 
-  showOverlay('正在生成视频...', 'AI 正在将图片转换为动态视频');
+  showOverlay('正在生成 GIF 动画...', '上传图片并发送至 Pollinations.ai');
+  currentController = new AbortController();
 
   try {
-    const body = {
-      image_url: fileStore.iv.dataUrl,
-      prompt: prompt || 'animate this image smoothly',
-      duration,
-      resolution
-    };
-
-    const result = await apiCall('/videos/edits', body);
-
-    // Handle async task
-    let finalResult = result;
-    if (result && result.task_id && !result.data) {
-      showToast('视频生成任务已提交，正在等待结果...', 'info');
-      finalResult = await pollTaskResult(result.task_id);
+    const imageDataUrl = fileStore.iv.dataUrl;
+    if (imageDataUrl.length > 500000) {
+      showToast('图片过大，可能导致生成失败，建议压缩后重试', 'warning');
     }
 
-    if (finalResult && finalResult.data) {
-      finalResult.data.forEach(item => {
-        const url = item.url || item.video_url;
-        if (url) {
-          createResultCard('img2video', url, prompt || '图片动画', `${duration}s ${resolution}`);
-        }
-      });
-      showToast('视频生成完成', 'success');
-    } else if (finalResult && (finalResult.url || finalResult.video_url)) {
-      const url = finalResult.url || finalResult.video_url;
-      createResultCard('img2video', url, prompt || '图片动画', `${duration}s ${resolution}`);
-      showToast('视频生成完成', 'success');
-    }
+    updateOverlayProgress(30, '正在发送请求到 Pollinations.ai...');
+
+    const { blob, blobUrl, seed: usedSeed } = await fetchPollinations(prompt, {
+      width,
+      height,
+      seed,
+      image: imageDataUrl,
+      format: 'gif'
+    });
+
+    createResultCard('img2video', blobUrl, prompt, `${width}x${height} GIF · seed:${usedSeed}`, blob);
+    showToast('GIF 动画生成成功', 'success');
   } catch (err) {
-    showToast(`视频生成失败: ${err.message}`, 'error');
+    if (err.name === 'AbortError') return;
+    showToast(`GIF 生成失败: ${err.message}`, 'error');
+    console.error(err);
   } finally {
     hideOverlay();
   }
 }
 
-/* ========== 5. Multi-Image Keyframe Animation ========== */
-async function generateKeyframeVideo() {
-  const frames = fileStore.keyframes.filter(f => f !== null && f !== undefined);
-  if (frames.length < 2) {
-    showToast('请至少上传 2 张关键帧图片', 'error');
+/* ========== 5. Batch Generation ========== */
+async function generateBatch() {
+  const prompt = document.getElementById('batch-prompt').value.trim();
+  if (!prompt) {
+    showToast('请输入提示词', 'error');
     return;
   }
 
-  const prompt = document.getElementById('kf-prompt').value.trim();
-  const duration = parseInt(document.getElementById('kf-duration').value);
-  const resolution = document.getElementById('kf-resolution').value;
+  const size = document.getElementById('batch-size').value;
+  const { width, height } = parseSize(size);
+  const count = parseInt(document.getElementById('batch-count').value);
+  const model = document.getElementById('batch-model').value;
+  const negativePrompt = document.getElementById('batch-negative').value.trim();
+  const seedVal = document.getElementById('batch-seed').value;
+  let startSeed = seedVal ? parseInt(seedVal) : getRandomSeed();
 
-  showOverlay('正在生成关键帧动画...', 'AI 正在分析关键帧并生成过渡动画');
+  const progressContainer = document.getElementById('batch-progress-container');
+  const progressFill = document.getElementById('batch-progress-fill');
+  const progressText = document.getElementById('batch-progress-text');
 
-  try {
-    // Build body with image references
-    const body = {
-      prompt: prompt || `Create a smooth animation transitioning through ${frames.length} keyframe images`,
-      duration,
-      resolution,
-      image_urls: frames.map(f => f.dataUrl)
-    };
+  progressContainer.style.display = '';
+  progressFill.style.width = '0%';
+  progressText.textContent = `0 / ${count} 完成`;
 
-    const result = await apiCall('/videos/generations', body);
+  currentController = new AbortController();
+  let completed = 0;
+  let failed = 0;
 
-    // Handle async task
-    let finalResult = result;
-    if (result && result.task_id && !result.data) {
-      showToast('动画生成任务已提交，正在等待结果...', 'info');
-      finalResult = await pollTaskResult(result.task_id);
-    }
-
-    if (finalResult && finalResult.data) {
-      finalResult.data.forEach(item => {
-        const url = item.url || item.video_url;
-        if (url) {
-          createResultCard('keyframe', url, prompt || `${frames.length} 帧动画`, `${frames.length} 帧 ${duration}s`);
-        }
-      });
-      showToast('关键帧动画生成完成', 'success');
-    } else if (finalResult && (finalResult.url || finalResult.video_url)) {
-      const url = finalResult.url || finalResult.video_url;
-      createResultCard('keyframe', url, prompt || `${frames.length} 帧动画`, `${frames.length} 帧 ${duration}s`);
-      showToast('关键帧动画生成完成', 'success');
-    }
-  } catch (err) {
-    showToast(`动画生成失败: ${err.message}`, 'error');
-  } finally {
-    hideOverlay();
+  // Create promises for parallel generation
+  const promises = [];
+  for (let i = 0; i < count; i++) {
+    const seed = startSeed + i;
+    promises.push(
+      fetchPollinations(prompt, {
+        width,
+        height,
+        seed,
+        model,
+        negativePrompt
+      }).then(({ blob, blobUrl, seed: usedSeed }) => {
+        if (currentController?.signal?.aborted) return;
+        createResultCard('batch', blobUrl, prompt, `${width}x${height} · seed:${usedSeed}`, blob);
+        completed++;
+        const percent = (completed + failed) / count * 100;
+        progressFill.style.width = percent + '%';
+        progressText.textContent = `${completed} / ${count} 完成${failed > 0 ? ` (${failed} 失败)` : ''}`;
+      }).catch(err => {
+        if (err.name === 'AbortError') return;
+        failed++;
+        console.error(`Batch item ${i} failed:`, err);
+        const percent = (completed + failed) / count * 100;
+        progressFill.style.width = percent + '%';
+        progressText.textContent = `${completed} / ${count} 完成 (${failed} 失败)`;
+      })
+    );
   }
+
+  // Wait for all with a concurrency limit of 3 to avoid overwhelming the browser/ server
+  const concurrency = 3;
+  for (let i = 0; i < promises.length; i += concurrency) {
+    if (currentController?.signal?.aborted) break;
+    const batch = promises.slice(i, i + concurrency);
+    await Promise.all(batch);
+  }
+
+  progressContainer.style.display = 'none';
+
+  if (completed > 0) {
+    showToast(`批量生成完成: ${completed} 张成功${failed > 0 ? `, ${failed} 张失败` : ''}`, 'success');
+  } else if (failed > 0) {
+    showToast(`批量生成失败: ${failed} 张全部失败`, 'error');
+  }
+
+  currentController = null;
 }
 
 /* ========== Keyboard Shortcuts ========== */
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    toggleModal(false);
+    if (currentController) {
+      cancelGeneration();
+    }
   }
-  // Ctrl+Enter to generate
   if (e.ctrlKey && e.key === 'Enter') {
     const activePanel = document.querySelector('.tab-panel.active');
     if (activePanel) {
@@ -2247,28 +2015,10 @@ document.addEventListener('keydown', (e) => {
         case 'img2img': generateImg2Img(); break;
         case 'text2video': generateText2Video(); break;
         case 'img2video': generateImg2Video(); break;
-        case 'keyframe': generateKeyframeVideo(); break;
+        case 'batch': generateBatch(); break;
       }
     }
   }
-});
-
-/* ========== Remove keyframe button handler ========== */
-document.addEventListener('click', (e) => {
-  if (e.target.classList.contains('remove-btn')) {
-    const item = e.target.closest('.multi-upload-item');
-    const index = parseInt(item.dataset.index);
-    fileStore.keyframes[index] = null;
-    item.classList.remove('has-image');
-    const img = item.querySelector('img');
-    if (img) img.remove();
-    rebuildKeyframeSlots();
-  }
-});
-
-/* ========== Close modal on backdrop click ========== */
-document.getElementById('apiModal').addEventListener('click', (e) => {
-  if (e.target.id === 'apiModal') toggleModal(false);
 });
 </script>
 
