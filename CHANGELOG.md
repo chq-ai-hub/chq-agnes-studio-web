@@ -25,7 +25,7 @@
 - Ctrl+Enter 快捷生成，Escape 取消/关闭
 
 ### 版权
-© 2026 Richard Chen Chenhongqiang. All Rights Reserved. | Powered by Agnes AI | CHQ Technologies Inc.
+© 2026 Richard Chen. All Rights Reserved. | Powered by Agnes AI | CHQ Technologies Inc.
 
 ## [1.0.0] - 2026-07-13
 ### 新增
@@ -42,4 +42,4 @@
 - 响应式设计（桌面/平板/手机）
 
 ### 版权
-© 2026 Richard Chen Chenhongqiang. All Rights Reserved. | CHQ Technologies Inc.
+© 2026 Richard Chen. All Rights Reserved. | CHQ Technologies Inc.

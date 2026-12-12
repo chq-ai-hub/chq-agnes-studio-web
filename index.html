@@ -580,15 +580,15 @@ select.form-control option { background: var(--bg-card); color: var(--text-prima
         API Key 配置
       </div>
       <div class="api-key-select">
-        <div class="api-key-chip active" data-key="sk-JT0XkzYm5gRzUU9MfAQSS02Qfn9XHXNgPHrMFGvJVZ7wxRmQ" onclick="selectApiKey(this)">Agnes AI-chenhongqiang</div>
-        <div class="api-key-chip" data-key="sk-ZTwz7c1uwUleQJLezJc6ruxjJURBf0r7Tz3LOlP7ezI2XyFy" onclick="selectApiKey(this)">Agnes AI-hongqiang.chen</div>
+        <div class="api-key-chip active" data-key="sk-placeholder-1" onclick="selectApiKey(this)">Agnes AI-CHQ-1</div>
+        <div class="api-key-chip" data-key="sk-placeholder-2" onclick="selectApiKey(this)">Agnes AI-CHQ-2</div>
         <div class="api-key-chip" data-key="custom" onclick="selectApiKey(this)">自定义 Key</div>
       </div>
       <div class="api-key-input-wrap" id="customKeyWrap" style="display:none">
         <input type="text" class="api-key-input" id="customApiKey" placeholder="输入你的 Agnes AI API Key (sk-...)">
         <button class="btn btn-primary btn-sm" onclick="applyCustomKey()">应用</button>
       </div>
-      <div class="api-key-status" id="apiKeyStatus">当前: Agnes AI-chenhongqiang</div>
+      <div class="api-key-status" id="apiKeyStatus">当前: Agnes AI-CHQ-1</div>
     </div>
 
     <!-- ========== Panel: 文生图 ========== -->
@@ -993,7 +993,7 @@ select.form-control option { background: var(--bg-card); color: var(--text-prima
 
 <!-- ========== Footer ========== -->
 <footer class="footer">
-  &copy; 2026 Richard Chen Chenhongqiang. All Rights Reserved. &nbsp;|&nbsp; Powered by <a href="https://agnes-ai.com" target="_blank" rel="noopener">Agnes AI</a> &nbsp;|&nbsp; CHQ Technologies Inc.
+  &copy; 2026 Richard Chen. All Rights Reserved. &nbsp;|&nbsp; Powered by <a href="https://agnes-ai.com" target="_blank" rel="noopener">Agnes AI</a> &nbsp;|&nbsp; CHQ Technologies Inc.
 </footer>
 
 <!-- ========== Generating Overlay ========== -->
@@ -1020,11 +1020,11 @@ const AGNES_BASE = 'https://apihub.agnes-ai.com/v1/';
 const AGNES_POLL_URL = 'https://apihub.agnes-ai.com/agnesapi';
 
 const PRESET_KEYS = {
-  'sk-JT0XkzYm5gRzUU9MfAQSS02Qfn9XHXNgPHrMFGvJVZ7wxRmQ': 'Agnes AI-chenhongqiang',
-  'sk-ZTwz7c1uwUleQJLezJc6ruxjJURBf0r7Tz3LOlP7ezI2XyFy': 'Agnes AI-hongqiang.chen'
+  'sk-placeholder-1': 'Agnes AI-CHQ-1',
+  'sk-placeholder-2': 'Agnes AI-CHQ-2'
 };
 
-let currentApiKey = 'sk-JT0XkzYm5gRzUU9MfAQSS02Qfn9XHXNgPHrMFGvJVZ7wxRmQ';
+let currentApiKey = 'sk-placeholder-1';
 let currentController = null;
 let generationHistory = [];
 let currentStoryScript = null;
